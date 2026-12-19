@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appName, menuHeight, menuItems, pickApps } from "../mods/eva-files/open.js";
+import { appName, menuHeight, menuItems, pickApps } from "../mods/eva-custom-files/open.js";
 
 const HOME = "/Users/me";
 
@@ -57,6 +57,26 @@ describe("pickApps", () => {
 describe("menuItems", () => {
   const file = { abs: "/repo/src/a.js", rel: "src/a.js", dir: false };
   const labels = (items) => items.map((i) => i.label);
+
+  it("opens local Linux files via desktop associations, keeping paths in separate arguments", () => {
+    const abs = "/проект/a b's $(pwd).txt";
+    const apps = [
+      { path: "/apps/a.desktop", name: "Editor", default: true },
+      { path: "/apps/text editor.desktop", name: "Viewer", default: false },
+    ];
+    const items = menuItems({ ...file, abs, linux: true, local: true, apps });
+    expect(labels(items)).toEqual(["Open in Editor", "Open containing folder", "Copy path", "Copy relative path", "Open terminal here", "Open with", "Viewer"]);
+    expect(items[0].action.argv).toEqual(["xdg-open", abs]);
+    expect(items[1].action.fallback).toEqual(["gio", "open", "/проект"]);
+    expect(items.at(-1).action.argv).toEqual(["gio", "launch", apps[1].path, abs]);
+  });
+
+  it("keeps Linux opening available without an application list and excludes remote paths", () => {
+    const local = { ...file, local: true, linux: true, apps: [] };
+    expect(menuItems(local)[0].action.argv).toEqual(["xdg-open", file.abs]);
+    expect(menuItems({ ...local, dir: true })[0].label).toBe("Open in File Manager");
+    expect(labels(menuItems({ ...local, local: false }))).toEqual(["Copy path", "Copy relative path"]);
+  });
 
   it("macOS 本機檔案：常用動作在上，其他 app 收在最後的 Open with", () => {
     const apps = [

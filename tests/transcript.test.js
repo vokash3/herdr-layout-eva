@@ -3,9 +3,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // A plain recorder, not vi.fn: vi.fn reports a rejected result as unhandled even
 // when the caller catches it.
 const calls = [];
+let platform = "macos";
+let live = [];
 let answer = async () => ({ stdout: "" });
 vi.mock("herdr", () => ({
-  terminals: () => [],
+  terminals: () => live,
+  window: () => ({ platform }),
   exec: (...args) => {
     calls.push(args);
     return answer(...args);
@@ -14,7 +17,7 @@ vi.mock("herdr", () => ({
   readTextFile: async () => null,
 }));
 
-const { transcript } = await import("../mods/eva-agents/sync.js");
+const { startSync, syncRate, transcript } = await import("../mods/eva-custom-agents/sync.js");
 
 const compact = JSON.stringify({ type: "system", subtype: "compact_boundary" });
 const isStat = (cmd) => cmd === "stat";
@@ -36,9 +39,49 @@ const scansRun = () => calls.filter(([cmd]) => !isStat(cmd));
 
 beforeEach(() => {
   calls.length = 0;
+  platform = "macos";
+  live = [];
+});
+
+it("tracks local Codex on Linux through procfs and a read-only Python fallback", async () => {
+  platform = "linux";
+  live = [{ address: "local", pid: 10, program: { key: "codex" } }];
+  const info = { last_token_usage: { input_tokens: 300 }, model_context_window: 1000 };
+  answer = async (command, args) => {
+    if (command === "pgrep") return { stdout: args[1] === "10" ? "20" : "" };
+    if (command === "ps") return { stdout: "codex" };
+    if (command === "readlink") return { stdout: "/work/O'Brien" };
+    if (command === "sh" && args[1].startsWith("ls ")) return { stdout: "/agent/state_9.sqlite" };
+    if (command === "sqlite3") throw new Error("not installed");
+    if (command === "python3") return { stdout: "/agent/rollout.jsonl" };
+    if (command === "sh") return { stdout: JSON.stringify({ payload: { type: "token_count", info } }) };
+    throw new Error(command);
+  };
+  let task;
+  startSync({ spawn: run => {
+    task = run({ notify() {}, async sleep() { throw new Error("stop"); } });
+  } });
+  await expect(task).rejects.toThrow("stop");
+  expect(syncRate("local")).toBe(70);
+  expect(calls.find(([cmd]) => cmd === "readlink")[1]).toEqual(["/proc/20/cwd"]);
+  expect(calls.find(([cmd]) => cmd === "sqlite3")[1][0]).toBe("-readonly");
+  const python = calls.find(([cmd]) => cmd === "python3")[1];
+  expect(python[2]).toContain("?mode=ro");
+  expect(python.slice(-3)).toEqual(["/agent/state_9.sqlite", expect.stringContaining("cwd = '/work/O''Brien'"), "text"]);
 });
 
 describe("transcript", () => {
+  it("uses GNU stat on Linux and counts only newly appended compactions", async () => {
+    platform = "linux";
+    let size = 200;
+    machine({ size: () => size, lines: 1 });
+    const path = file();
+    expect(await transcript(path)).toEqual({ compacts: 1, bytes: 200 });
+    expect(calls[0][1]).toEqual(["-Lc", "%s", "--", path]);
+    size += 80;
+    expect(await transcript(path)).toEqual({ compacts: 2, bytes: 280 });
+  });
+
   it("第一次直接 grep 整個檔案，並給 exec 最長的 timeout", async () => {
     machine({ size: () => 4e9, lines: 3 });
     expect(await transcript(file())).toEqual({ compacts: 3, bytes: 4e9 });

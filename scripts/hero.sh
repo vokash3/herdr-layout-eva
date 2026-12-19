@@ -8,7 +8,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 # rsvg-convert only loads images from the SVG's own folder, so stage everything there.
 cp scripts/hero.svg "$tmp/"
-cp mods/eva-chrome/wallpaper.png "$tmp/wall.png"
+cp mods/eva-custom-chrome/wallpaper.png "$tmp/wall.png"
 cp screenshot.png "$tmp/shot.png"
 rsvg-convert "$tmp/hero.svg" -o "$tmp/hero.png"
 magick "$tmp/hero.png" -strip -define png:compression-level=9 preview.png

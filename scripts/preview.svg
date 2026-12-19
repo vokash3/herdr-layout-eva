@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="1280" height="800">
-  <!-- Settings -> Look poster for the EVA layout. Render: rsvg-convert -w 1280 -h 800 scripts/preview.svg -o layouts/eva.png -->
+  <!-- Settings -> Look poster for the Eva Custom layout. Render: rsvg-convert -w 1280 -h 800 scripts/preview.svg -o layouts/eva-custom.png -->
   <defs>
     <clipPath id="band"><polygon points="0,150 320,138 320,200 0,200"/></clipPath>
     <pattern id="hazard" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">

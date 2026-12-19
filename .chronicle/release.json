@@ -8,7 +8,7 @@
   },
   "versionFiles": [
     {
-      "path": "mods/eva-chrome/version.js",
+      "path": "mods/eva-custom-chrome/version.js",
       "pattern": "VERSION\\s*=\\s*\"([^\"]+)\""
     }
   ]

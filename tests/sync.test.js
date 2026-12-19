@@ -13,7 +13,7 @@ import {
   claudeVersion,
   isOlder,
   windowsReading,
-} from "../mods/eva-agents/sync.js";
+} from "../mods/eva-custom-agents/sync.js";
 
 const line = (o) => JSON.stringify(o);
 const assistant = (usage, extra = {}) => line({ type: "assistant", message: { model: "claude-opus-5-5", usage }, ...extra });

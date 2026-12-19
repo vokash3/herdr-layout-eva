@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { look, loginCommand } from "../mods/eva-toast/look.js";
+import { look, loginCommand } from "../mods/eva-custom-toast/look.js";
 
 describe("look", () => {
   it("error 是會閃的紅色警告", () => {

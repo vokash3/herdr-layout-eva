@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { fitFolder } from "../mods/eva-files/tree.js";
+import { fitFolder } from "../mods/eva-custom-files/tree.js";
 
 const e = (name, dir = false) => ({ name, dir });
 

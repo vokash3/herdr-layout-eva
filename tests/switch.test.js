@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { card, step } from "../mods/eva-switch/plan.js";
+import { card, step } from "../mods/eva-custom-switch/plan.js";
 
 const claude = {
   address: "t1",

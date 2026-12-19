@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { remember, trace, SPAN } from "../mods/eva-agents/history.js";
+import { remember, trace, SPAN } from "../mods/eva-custom-agents/history.js";
 
 const MIN = 60000;
 

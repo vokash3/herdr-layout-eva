@@ -1,0 +1,433 @@
+{
+  "id": "root",
+  "type": "row",
+  "title": "Eva Custom",
+  "theme": "eva-custom",
+  "options": {
+    "agent_cards": {
+      "kind": "choice",
+      "label": "Agent cards",
+      "default": "compact",
+      "choices": [
+        {
+          "value": "compact",
+          "label": "Compact"
+        },
+        {
+          "value": "original",
+          "label": "Original"
+        }
+      ]
+    },
+    "sidebar_width": {
+      "kind": "choice",
+      "label": "Sidebar width",
+      "default": "free",
+      "choices": [
+        {
+          "value": "free",
+          "label": "Free"
+        },
+        {
+          "value": "260",
+          "label": "260"
+        },
+        {
+          "value": "304",
+          "label": "304"
+        },
+        {
+          "value": "360",
+          "label": "360"
+        }
+      ]
+    },
+    "command_panel": {
+      "kind": "choice",
+      "label": "Top panel",
+      "default": "full",
+      "choices": [
+        {
+          "value": "compact",
+          "label": "Compact"
+        },
+        {
+          "value": "full",
+          "label": "Full"
+        },
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        }
+      ],
+      "set": {
+        "compact": {
+          "command": {
+            "size": {
+              "px": 92
+            }
+          }
+        },
+        "hidden": {
+          "command": {
+            "hidden": true
+          }
+        }
+      }
+    },
+    "host_stats": {
+      "kind": "switch",
+      "label": "Host statistics",
+      "default": true,
+      "description": "Show the selected readings in the top panel. Customize them here or with HOST beside Settings."
+    },
+    "host_cpu": {
+      "kind": "switch",
+      "label": "HOST · CPU usage",
+      "default": true
+    },
+    "host_memory": {
+      "kind": "switch",
+      "label": "HOST · Memory (MEM)",
+      "default": true
+    },
+    "host_network": {
+      "kind": "switch",
+      "label": "HOST · Network (NET)",
+      "default": true
+    },
+    "host_thermal": {
+      "kind": "switch",
+      "label": "HOST · Thermal state (THERM)",
+      "default": true
+    },
+    "host_power": {
+      "kind": "switch",
+      "label": "HOST · Power and battery",
+      "default": true
+    },
+    "host_disk": {
+      "kind": "switch",
+      "label": "HOST · Home disk usage · Linux",
+      "default": false
+    },
+    "host_swap": {
+      "kind": "switch",
+      "label": "HOST · Swap usage · Linux",
+      "default": false
+    },
+    "host_load": {
+      "kind": "switch",
+      "label": "HOST · 1-minute load · Linux",
+      "default": false
+    },
+    "terminal_opacity": {
+      "kind": "choice",
+      "label": "Terminal opacity",
+      "default": "55",
+      "choices": [
+        {
+          "value": "35",
+          "label": "35%"
+        },
+        {
+          "value": "55",
+          "label": "55%"
+        },
+        {
+          "value": "75",
+          "label": "75%"
+        },
+        {
+          "value": "100",
+          "label": "100%"
+        }
+      ],
+      "set": {
+        "35": {
+          "root": {
+            "terminal_opacity": 0.35
+          }
+        },
+        "75": {
+          "root": {
+            "terminal_opacity": 0.75
+          }
+        },
+        "100": {
+          "root": {
+            "terminal_opacity": 1
+          }
+        }
+      }
+    },
+    "tight_spacing": {
+      "kind": "switch",
+      "label": "Compact terminal spacing",
+      "default": false,
+      "set": {
+        "on": {
+          "root": {
+            "terminal_padding": [
+              6,
+              6
+            ]
+          },
+          "work-body": {
+            "padding": 4,
+            "gap": 4
+          },
+          "main": {
+            "content": {
+              "pane": {
+                "gap": 4
+              }
+            }
+          }
+        }
+      }
+    },
+    "japanese_labels": {
+      "kind": "switch",
+      "label": "Japanese labels",
+      "default": true
+    },
+    "wallpaper": {
+      "kind": "switch",
+      "label": "Wallpaper",
+      "default": true,
+      "set": {
+        "off": {
+          "root": {
+            "background": "#0f0a18"
+          }
+        }
+      }
+    },
+    "launch_banner": {
+      "kind": "switch",
+      "label": "Agent launch banner",
+      "default": true
+    },
+    "switch_banner": {
+      "kind": "switch",
+      "label": "Space and agent switch banner",
+      "default": true
+    }
+  },
+  "toast": "eva-custom-toast",
+  "preview": "layouts/eva-custom.png",
+  "titlebar": "none",
+  "traffic_lights": [
+    12,
+    16
+  ],
+  "background": {
+    "image": "mods/eva-custom-chrome/wallpaper.png",
+    "fit": "cover"
+  },
+  "terminal_opacity": 0.55,
+  "terminal_padding": [
+    12,
+    12
+  ],
+  "divider": {
+    "width": 1,
+    "color": "#ff6a0066"
+  },
+  "children": [
+    {
+      "id": "sidebar",
+      "type": "column",
+      "size": {
+        "px": 304
+      },
+      "min": 44,
+      "max": 480,
+      "background": "#0f0a189e",
+      "resizable": false,
+      "children": [
+        {
+          "id": "brand",
+          "type": "block",
+          "size": {
+            "px": 46
+          },
+          "window_drag": true,
+          "content": {
+            "mod": "eva-custom-chrome"
+          }
+        },
+        {
+          "id": "sidebar-lists",
+          "type": "column",
+          "children": [
+            {
+              "id": "spaces",
+              "type": "block",
+              "size": {
+                "weight": 1.0639737
+              },
+              "min": 90,
+              "content": {
+                "mod": "eva-custom-spaces"
+              }
+            },
+            {
+              "id": "agents",
+              "type": "block",
+              "size": {
+                "weight": 0.93602633
+              },
+              "min": 90,
+              "content": {
+                "mod": "eva-custom-agents"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sidebar-footer",
+          "type": "block",
+          "size": {
+            "px": 114
+          },
+          "content": {
+            "mod": "eva-custom-chrome",
+            "props": {
+              "footer": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "type": "column",
+      "resizable": false,
+      "children": [
+        {
+          "id": "command",
+          "type": "block",
+          "size": {
+            "px": 156
+          },
+          "content": {
+            "mod": "eva-custom-chrome",
+            "props": {
+              "command": true,
+              "updates": false
+            }
+          }
+        },
+        {
+          "id": "tabs",
+          "type": "block",
+          "size": {
+            "px": 42
+          },
+          "window_drag": true,
+          "background": "#0f0a189e",
+          "content": {
+            "mod": "eva-custom-tabs"
+          }
+        },
+        {
+          "id": "work-body",
+          "type": "row",
+          "padding": 8,
+          "gap": 8,
+          "children": [
+            {
+              "id": "main",
+              "type": "block",
+              "content": {
+                "tab": "active",
+                "pane": {
+                  "gap": 8,
+                  "radius": 0,
+                  "background": "#00000000",
+                  "lone": true,
+                  "border": {
+                    "width": 1,
+                    "color": "#6b3fa0aa"
+                  },
+                  "focus": {
+                    "width": 1,
+                    "color": "accent"
+                  },
+                  "header": {
+                    "content": {
+                      "mod": "eva-custom-pane"
+                    },
+                    "height": 30,
+                    "position": "top",
+                    "reveal": "always"
+                  }
+                }
+              }
+            },
+            {
+              "id": "panel",
+              "type": "column",
+              "hidden": true,
+              "size": {
+                "px": 368
+              },
+              "min": 280,
+              "max": 900,
+              "background": "#0f0a18e6",
+              "children": [
+                {
+                  "id": "panel-body",
+                  "type": "stack",
+                  "active": "files",
+                  "children": [
+                    {
+                      "id": "files",
+                      "type": "block",
+                      "content": {
+                        "mod": "eva-custom-files"
+                      }
+                    },
+                    {
+                      "id": "changes",
+                      "type": "block",
+                      "content": {
+                        "mod": "eva-custom-changes"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "status",
+          "type": "block",
+          "size": {
+            "px": 28
+          },
+          "background": "#0f0a189e",
+          "content": {
+            "mod": "eva-custom-status"
+          }
+        },
+        {
+          "id": "switch-watch",
+          "type": "block",
+          "size": {
+            "px": 0
+          },
+          "content": {
+            "mod": "eva-custom-switch",
+            "props": {
+              "watch": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

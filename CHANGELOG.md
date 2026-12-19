@@ -5,6 +5,20 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Eva Custom installs alongside Eva under the `eva-custom` name. The installer verifies the package and checks all eleven mods before copying.
+- Look now includes 18 options. The HOST dialog beside Settings shares the individual switches for CPU, memory, network, thermal state and power.
+- Linux supports host statistics from procfs and sysfs, plus optional home disk usage, swap usage and one-minute load average.
+- Local Linux files can open in the default application, another registered application or the file manager.
+- Linux agent tracking supports GNU stat, process directories in procfs and a Python fallback for read-only SQLite access.
+
+### Changed
+- Compact agent cards now show the SYNC RATE row only when a reading is available. The original cards remain available in Look.
+- The top panel replaces the signal field with host statistics. Spaces and Agents split the list area roughly 53% to 47%.
+- Checks for upstream Eva releases are off by default.
+
 ## [0.13.0] - 2026-12-12
 
 _tracks tag `v0.13.0`_

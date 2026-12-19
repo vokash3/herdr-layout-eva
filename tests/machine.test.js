@@ -12,20 +12,21 @@ import {
   parseCharge,
   cpuLoad,
   winBattery,
-  winMemory,
+  memoryUsage,
   winThermal,
   snapshotWindows,
   startMachine,
   machine,
   SEP,
   powerSource,
-} from "../mods/eva-chrome/machine.js";
+} from "../mods/eva-custom-chrome/machine.js";
 
 const herdr = vi.hoisted(() => ({}));
 vi.mock("herdr", () => ({
   exec: (...args) => herdr.exec(...args),
   window: () => herdr.window(),
   appHome: () => "/app",
+  layoutOptions: () => herdr.options ?? {},
 }));
 
 describe("parseBattery", () => {
@@ -258,15 +259,15 @@ describe("winBattery", () => {
   });
 });
 
-describe("winMemory", () => {
+describe("memoryUsage", () => {
   it("用可用量算使用率；90% 起是 warn，95% 起是 critical", () => {
-    expect(winMemory({ memTotal: 16e9, memAvail: 4e9 })).toEqual({ used: 75, pressure: "normal" });
-    expect(winMemory({ memTotal: 1000, memAvail: 100 }).pressure).toBe("warn");
-    expect(winMemory({ memTotal: 1000, memAvail: 50 }).pressure).toBe("critical");
+    expect(memoryUsage({ memTotal: 16e9, memAvail: 4e9 })).toEqual({ used: 75, pressure: "normal" });
+    expect(memoryUsage({ memTotal: 1000, memAvail: 100 }).pressure).toBe("warn");
+    expect(memoryUsage({ memTotal: 1000, memAvail: 50 }).pressure).toBe("critical");
   });
 
   it("讀不到總量時回 null", () => {
-    expect(winMemory({ memTotal: 0, memAvail: 0 })).toBeNull();
+    expect(memoryUsage({ memTotal: 0, memAvail: 0 })).toBeNull();
   });
 });
 
@@ -326,10 +327,55 @@ describe("startMachine", () => {
     let polling;
     startMachine({ spawn: (run) => (polling = run(cx)) });
     await expect(polling).rejects.toThrow("stop");
-    expect(commands).toEqual(["sh", "powershell"]);
-    expect(waits).toEqual([5000, 8000]);
+    expect(commands).toEqual(["powershell"]);
+    expect(waits).toEqual([250, 8000]);
     expect(machine().memory).toEqual({ used: 75, pressure: "normal" });
   });
+
+  it("requests only selected Linux fields and stops the collector when the last one is disabled", async () => {
+    herdr.options = { host_cpu: false, host_memory: false, host_thermal: false, host_network: false, host_power: false, host_load: true };
+    herdr.window = () => ({ platform: "linux" });
+    herdr.exec = vi.fn(async () => ({ code: 0, stdout: "load 1.25 1 1" }));
+    const readings = [];
+    const cx = {
+      notify() {},
+      async sleep(ms) {
+        readings.push([ms, machine()?.load ?? null]);
+        if (readings.length === 2) throw new Error("stop");
+        herdr.options.host_load = false;
+      },
+    };
+    let polling;
+    startMachine({ spawn: (run) => (polling = run(cx)) });
+    await expect(polling).rejects.toThrow("stop");
+    expect(herdr.exec).toHaveBeenCalledTimes(1);
+    expect(herdr.exec).toHaveBeenCalledWith("sh", ["/app/mods/eva-custom-chrome/host.sh", "load"], { timeout: 5000 });
+    expect(readings).toEqual([[5000, 1.25], [1000, null]]);
+    herdr.options = {};
+  });
+
+  it.each([{ host_stats: false }, { command_panel: "hidden" }])(
+    "pauses host polling for %j and resumes when the panel is visible",
+    async (disabled) => {
+      herdr.options = {};
+      herdr.window = () => ({ platform: "windows" });
+      herdr.exec = vi.fn(async () => ({ code: 0, stdout: JSON.stringify(raw) }));
+      const readings = [];
+      const cx = {
+        notify() {},
+        async sleep() {
+          readings.push(machine()?.memory?.used ?? null);
+          if (readings.length === 3) throw new Error("stop");
+          herdr.options = readings.length === 1 ? disabled : {};
+        },
+      };
+      let polling;
+      startMachine({ spawn: (run) => (polling = run(cx)) });
+      await expect(polling).rejects.toThrow("stop");
+      expect(herdr.exec).toHaveBeenCalledTimes(2);
+      expect(readings).toEqual([75, null, 75]);
+    },
+  );
 });
 
 describe("powerSource", () => {

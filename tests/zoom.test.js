@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toUnits } from "../mods/eva-chrome/eva.js";
+import { toUnits } from "../mods/eva-custom-chrome/eva.js";
 
 describe("toUnits", () => {
   it("把 on_size_change 的視窗 px 換成 zoom 後的繪圖單位", () => {

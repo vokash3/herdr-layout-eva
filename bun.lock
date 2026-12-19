@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "herdr-layout-eva",
+      "name": "herdr-layout-eva-custom",
       "devDependencies": {
         "vitest": "^5.1.0",
       },

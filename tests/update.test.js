@@ -6,8 +6,8 @@ import {
   DAY,
   updateNotice,
   versionLabel,
-} from "../mods/eva-chrome/update.js";
-import { VERSION } from "../mods/eva-chrome/version.js";
+} from "../mods/eva-custom-chrome/update.js";
+import { VERSION } from "../mods/eva-custom-chrome/version.js";
 
 describe("releaseVersion", () => {
   it("從 GitHub /releases/latest 的 tag_name 去掉 v", () => {
@@ -59,7 +59,7 @@ describe("updateNotice", () => {
     const n = updateNotice("0.11.0");
     expect(n.title).toBe("EVA LAYOUT v0.11.0 OUT");
     expect(n.level).toBe("info");
-    expect(n.action).toEqual({ name: "eva-chrome.releases" });
+    expect(n.action).toEqual({ name: "eva-custom-chrome.releases" });
   });
 
   it("一直留著，直到使用者關掉（timeout 要是有限的數字，Herdr 會把它轉成 u64 毫秒）", () => {

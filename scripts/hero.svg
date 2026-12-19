@@ -38,7 +38,7 @@
 <text x="92" y="550" font-family="Hiragino Mincho ProN" font-weight="900" font-size="170" fill="#f4f0ff">管制</text>
 <rect x="100" y="590" width="80" height="10" fill="#8fd14f"/>
 <rect x="194" y="590" width="300" height="10" fill="#6b3fa0"/>
-<text x="100" y="690" font-family="Helvetica Neue" font-weight="700" font-size="66" fill="#fff">herdr-layout-eva</text>
+<text x="100" y="690" font-family="Helvetica Neue" font-weight="700" font-size="66" fill="#fff">Eva Custom</text>
 <text x="100" y="748" font-family="Helvetica Neue" font-size="32" fill="#d9c8ff">A late-90s command-center HUD</text>
 <text x="100" y="792" font-family="Helvetica Neue" font-size="32" fill="#d9c8ff">for herdr-app</text>
 <polygon points="714,84 2450,84 2506,140 2506,1216 770,1216 714,1160" fill="#ff6a00" opacity="0.6" filter="url(#og)"/>
