@@ -44,21 +44,21 @@ export default class Toast extends View {
       .on_size_change((size, cx) => {
         if (this.lead !== null) return;
         // First painted late when the window was hidden: start from what's left.
-        const share = () => shareLeft(p.timeout, Date.now() - this.bornAt);
-        this.lead = unzoom(size.width) * share();
+        this.lead = unzoom(size.width) * shareLeft(p.timeout, Date.now() - this.bornAt);
         cx.notify();
-        // Drawn still first, so the transition has a width to start from.
-        cx.spawn(async (cx) => {
-          await cx.sleep(16);
-          this.left = p.timeout * share();
-          cx.notify();
-        });
       })
       .when(this.lead !== null, (el) =>
         el.child(
           bar
             .id("toast-countdown")
             .w(this.left === null ? this.lead : 0)
+            // Wait for the bar's actual first layout. A 16 ms delay can expire
+            // before a slow frame has registered the initial width on Linux.
+            .when(this.left === null, (bar) => bar.on_size_change((_size, cx) => {
+              if (this.left !== null) return;
+              this.left = p.timeout * shareLeft(p.timeout, Date.now() - this.bornAt);
+              cx.notify();
+            }))
             .transition("width", {
               duration: this.left ?? p.timeout,
               easing: "linear",
