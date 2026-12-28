@@ -1,6 +1,6 @@
 import { div, Background } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, spaces, run, layoutOptions, window } from "herdr";
+import { agents, spaces, run, layoutOptions, props, window } from "herdr";
 import { C, mincho, MONO, line, fill, cut, unzoom } from "./eva.js";
 import { machine, formatBytes, countdown, powerSource } from "./machine.js";
 import { arrange, enabledFields, thermalLabel } from "./fields.js";
@@ -166,7 +166,7 @@ export function commandDeck(view) {
   const blocked = list.filter(a => a.status === "blocked").length;
   const standby = list.filter(a => a.status !== "working" && a.status !== "blocked").length;
   const spaceName = spaces().find(s => s.active)?.name?.toUpperCase() ?? "NO ACTIVE SPACE";
-  const version = updateLabel();
+  const version = updateLabel(props()?.updates !== false);
   const options = layoutOptions();
   const jp = options.japanese_labels !== false;
   const fields = enabledFields(options, window()?.platform);

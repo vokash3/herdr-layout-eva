@@ -7,7 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-28
+
+_tracks tag `v0.14.0`_
+
 ### Added
+- Notifications now show the remaining time on a shrinking bar, as in [Eva 0.14.0](https://github.com/Dylan0203/herdr-layout-eva/releases/tag/v0.14.0). The bar stays still with MOTION off or a timeout longer than a minute.
 - Eva Custom installs alongside Eva under the `eva-custom` name. The installer verifies the package and checks all eleven mods before copying.
 - Look now includes 18 options. The HOST dialog beside Settings shares the individual switches for CPU, memory, network, thermal state and power.
 - Linux supports host statistics from procfs and sysfs, plus optional home disk usage, swap usage and one-minute load average.
@@ -17,7 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Compact agent cards now show the SYNC RATE row only when a reading is available. The original cards remain available in Look.
 - The top panel replaces the signal field with host statistics. Spaces and Agents split the list area roughly 53% to 47%.
-- Checks for upstream Eva releases are off by default.
+- Errors and warnings stay visible for 15 seconds and other messages for 10 seconds. An explicit timeout takes precedence.
+- The daily update check, release notice and version link now point to [Eva Custom releases](https://github.com/vokash3/herdr-layout-eva/releases/latest). The previous Eva cache is ignored.
 
 ## [0.13.0] - 2026-12-12
 

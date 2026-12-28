@@ -1,13 +1,66 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import {
   releaseVersion,
   isNewer,
   due,
   DAY,
   updateNotice,
+  startUpdates,
+  updateLabel,
   versionLabel,
 } from "../mods/eva-custom-chrome/update.js";
 import { VERSION } from "../mods/eva-custom-chrome/version.js";
+
+const herdr = vi.hoisted(() => ({
+  exec: vi.fn(async () => ({ code: 0 })),
+  notify: vi.fn(),
+  window: () => ({ platform: "linux" }),
+  nextCommand: vi.fn(),
+}));
+vi.mock("herdr", () => herdr);
+
+describe("Eva Custom release source", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
+
+  it("ignores the original repository's cache and checks the custom release once per day", async () => {
+    const data = new Map([
+      ["eva-custom.update.checkedAt", JSON.stringify(Date.now())],
+      ["eva-custom.update.latest", JSON.stringify("90.0.0")],
+      ["eva-custom.update.notified", JSON.stringify("99.0.0")],
+    ]);
+    vi.stubGlobal("localStorage", {
+      getItem: key => data.get(key) ?? null,
+      setItem: (key, value) => data.set(key, value),
+    });
+    const fetchRelease = vi.fn(async () => ({ ok: true, json: async () => ({ tag_name: "v99.0.0" }) }));
+    vi.stubGlobal("fetch", fetchRelease);
+    expect(updateLabel()).toEqual({ text: `v${VERSION}`, newer: false });
+    const jobs = [];
+    startUpdates({ spawn: job => jobs.push(job) });
+    let hours = 0;
+    await expect(jobs[0]({
+      async sleep(ms) {
+        if (ms === 3600000 && ++hours === 2) throw new Error("stop");
+      },
+    })).rejects.toThrow("stop");
+    expect(fetchRelease).toHaveBeenCalledTimes(1);
+    expect(fetchRelease.mock.calls[0][0]).toBe("https://api.github.com/repos/vokash3/herdr-layout-eva/releases/latest");
+    expect(herdr.notify).toHaveBeenCalledExactlyOnceWith(updateNotice("99.0.0"));
+    expect(updateLabel()).toEqual({ text: `v${VERSION} → v99.0.0`, newer: true });
+    expect(updateLabel(false)).toEqual({ text: `v${VERSION}`, newer: false });
+  });
+
+  it("opens the custom release page from the shared notification and version command", async () => {
+    const jobs = [];
+    startUpdates({ spawn: job => jobs.push(job) });
+    herdr.nextCommand.mockResolvedValueOnce("releases").mockImplementationOnce(() => { throw new Error("stop"); });
+    await expect(jobs[1]()).rejects.toThrow("stop");
+    expect(herdr.exec).toHaveBeenCalledExactlyOnceWith("xdg-open", ["https://github.com/vokash3/herdr-layout-eva/releases/latest"]);
+  });
+});
 
 describe("releaseVersion", () => {
   it("從 GitHub /releases/latest 的 tag_name 去掉 v", () => {
@@ -57,7 +110,7 @@ describe("due", () => {
 describe("updateNotice", () => {
   it("通報新版本，點了開 releases 頁", () => {
     const n = updateNotice("0.11.0");
-    expect(n.title).toBe("EVA LAYOUT v0.11.0 OUT");
+    expect(n.title).toBe("EVA CUSTOM v0.11.0 OUT");
     expect(n.level).toBe("info");
     expect(n.action).toEqual({ name: "eva-custom-chrome.releases" });
   });

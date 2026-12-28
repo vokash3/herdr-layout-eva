@@ -4,9 +4,11 @@
 import { exec, notify, nextCommand, window } from "herdr";
 import { VERSION } from "./version.js";
 
-const REPO = "Dylan0203/herdr-layout-eva";
+const REPO = "vokash3/herdr-layout-eva";
 const LATEST = `https://api.github.com/repos/${REPO}/releases/latest`;
-const RELEASES = `https://github.com/${REPO}/releases`;
+const RELEASES = `https://github.com/${REPO}/releases/latest`;
+// Ignore versions and notification history cached for the original Eva.
+const cacheKey = name => `eva-custom.update.${REPO}.${name}`;
 async function openUrl(url) {
   const platform = window()?.platform;
   if (platform === "windows") return exec("cmd", ["/c", "start", "", url]);
@@ -22,8 +24,8 @@ const SETTLE = 60000;
 const STAY = 30 * DAY;
 
 export const updateNotice = (latest) => ({
-  title: `EVA LAYOUT v${latest} OUT`,
-  body: "Ask your agent to update it.",
+  title: `EVA CUSTOM v${latest} OUT`,
+  body: "Click to open the release page.",
   level: "info",
   timeout: STAY,
   action: { name: "eva-custom-chrome.releases" },
@@ -55,28 +57,28 @@ export const due = (checkedAt, now) =>
 
 const load = (key) => {
   try {
-    return JSON.parse(localStorage.getItem(key));
+    return JSON.parse(localStorage.getItem(cacheKey(key)));
   } catch {
     return null;
   }
 };
-const save = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+const save = (key, value) => localStorage.setItem(cacheKey(key), JSON.stringify(value));
 
 // Read on every render: the last checked release survives restarts in localStorage.
-export const updateLabel = () =>
-  versionLabel(VERSION, load("eva-custom.update.latest"));
+export const updateLabel = (enabled = true) =>
+  versionLabel(VERSION, enabled ? load("latest") : null);
 
 async function check() {
-  if (!due(load("eva-custom.update.checkedAt"), Date.now())) return;
-  save("eva-custom.update.checkedAt", Date.now());
+  if (!due(load("checkedAt"), Date.now())) return;
+  save("checkedAt", Date.now());
   const res = await fetch(LATEST, {
-    headers: { Accept: "application/vnd.github+json", "User-Agent": "herdr-layout-eva" },
+    headers: { Accept: "application/vnd.github+json", "User-Agent": "herdr-layout-eva-custom" },
   });
   if (!res.ok) return;
   const latest = releaseVersion(await res.json());
-  if (latest) save("eva-custom.update.latest", latest);
-  if (!isNewer(latest, VERSION) || load("eva-custom.update.notified") === latest) return;
-  save("eva-custom.update.notified", latest);
+  if (latest) save("latest", latest);
+  if (!isNewer(latest, VERSION) || load("notified") === latest) return;
+  save("notified", latest);
   notify(updateNotice(latest));
 }
 

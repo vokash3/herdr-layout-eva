@@ -316,7 +316,7 @@
             "mod": "eva-custom-chrome",
             "props": {
               "command": true,
-              "updates": false
+              "updates": true
             }
           }
         },

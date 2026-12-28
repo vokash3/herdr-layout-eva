@@ -35,14 +35,14 @@ describe("Eva Custom", () => {
     }
   });
 
-  it("targets existing nodes in Look and skips the upstream release check", () => {
+  it("targets existing nodes in Look and enables Eva Custom release checks", () => {
     const ids = nodes.map(node => node.id);
     for (const option of Object.values(layout.options)) {
       for (const patch of Object.values(option.set ?? {})) {
         for (const id of Object.keys(patch)) expect(ids).toContain(id);
       }
     }
-    expect(nodes.find(node => node.id === "command").content.props.updates).toBe(false);
+    expect(nodes.find(node => node.id === "command").content.props.updates).toBe(true);
   });
 
   it("switches status labels between Japanese and English", () => {
